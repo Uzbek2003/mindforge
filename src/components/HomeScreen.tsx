@@ -31,6 +31,7 @@ interface HomeScreenProps {
   }) => void
   onOpenAdventure: () => void
   onOpenSettings: () => void
+  onOpenWebsite?: () => void
 }
 
 const PLAY_MODES: SessionMode[] = ['quick', 'standard', 'challenge', 'full', 'endless']
@@ -52,6 +53,7 @@ export function HomeScreen({
   onStart,
   onOpenAdventure,
   onOpenSettings,
+  onOpenWebsite,
 }: HomeScreenProps) {
   const [category, setCategory] = useState<Category | 'all'>(WORLDS[0].category)
   const [difficulty, setDifficulty] = useState<Difficulty>('easy')
@@ -280,6 +282,11 @@ export function HomeScreen({
 
       <footer className="footer">
         <p>100% free · No ads · Built for curious learners everywhere</p>
+        {onOpenWebsite && (
+          <button type="button" className="footer-site-link" onClick={onOpenWebsite}>
+            Visit the MindForge website
+          </button>
+        )}
       </footer>
     </div>
   )

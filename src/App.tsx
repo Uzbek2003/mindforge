@@ -10,6 +10,7 @@ import { useAdventureProgress } from './hooks/useAdventureProgress'
 import { NUMBER_KINGDOM, getNumberKingdomNode } from './config/numberKingdom'
 import type { AdventureNodeId } from './types/adventure'
 import { HomeScreen } from './components/HomeScreen'
+import { LandingPage } from './components/LandingPage'
 import { PuzzleGame } from './components/PuzzleGame'
 import { ResultsScreen } from './components/ResultsScreen'
 import { ReviewMistakesScreen } from './components/ReviewMistakesScreen'
@@ -22,13 +23,20 @@ import {
   type StoryBattleFinishPayload,
 } from './components/adventure/StoryBattleScreen'
 import { AdventureVictoryScreen } from './components/adventure/AdventureVictoryScreen'
-import { legalPathToScreen, screenToLegalPath } from './utils/routes'
+import {
+  isPlayPath,
+  legalPathToScreen,
+  screenToLegalPath,
+  stripBase,
+  withBase,
+} from './utils/routes'
 import { buildReviewMistakeItems } from './utils/reviewMistakes'
 import { preloadVoices, textToSpeechService } from './services/textToSpeech'
 import { isDirectNativeTestRunning } from './services/directNativeTtsTest'
 import './App.css'
 
 type Screen =
+  | 'landing'
   | 'home'
   | 'play'
   | 'results'
@@ -42,6 +50,29 @@ type Screen =
   | 'adventure-map'
   | 'adventure-battle'
   | 'adventure-victory'
+
+type LegalOrigin = 'landing' | 'settings' | 'game'
+
+function isNativeApp(): boolean {
+  return Capacitor.isNativePlatform()
+}
+
+function gameHomePath(): string {
+  return isNativeApp() ? '/' : '/play'
+}
+
+function resolveInitialScreen(): Screen {
+  if (typeof window === 'undefined') return isNativeApp() ? 'home' : 'landing'
+  const legalScreen = legalPathToScreen(window.location.pathname)
+  if (legalScreen) return legalScreen
+  if (isNativeApp()) return 'home'
+  if (isPlayPath(window.location.pathname)) return 'home'
+  return 'landing'
+}
+
+function pushAppPath(path: string) {
+  window.history.pushState(null, '', withBase(path))
+}
 
 interface PlayConfig {
   category: Category | 'all'
@@ -73,11 +104,13 @@ function App() {
   const { settings, updateSetting, updateSettings } = useSettings()
   const adventure = useAdventureProgress()
 
-  const [screen, setScreen] = useState<Screen>('home')
+  const [screen, setScreen] = useState<Screen>(resolveInitialScreen)
   const [playConfig, setPlayConfig] = useState<PlayConfig | null>(null)
   const [sessionResult, setSessionResult] = useState<SessionResult | null>(null)
   const [resumeSession, setResumeSession] = useState<LastSession | null>(null)
-  const [legalFromSettings, setLegalFromSettings] = useState(false)
+  const [legalOrigin, setLegalOrigin] = useState<LegalOrigin>(() =>
+    isNativeApp() ? 'game' : 'landing',
+  )
   const [battleNodeId, setBattleNodeId] = useState<AdventureNodeId | null>(null)
   const [battleResult, setBattleResult] = useState<StoryBattleFinishPayload | null>(null)
 
@@ -95,24 +128,56 @@ function App() {
   }, [])
 
   useEffect(() => {
+    document.documentElement.classList.toggle('site-landing', screen === 'landing')
+    return () => document.documentElement.classList.remove('site-landing')
+  }, [screen])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [screen])
+
+  useEffect(() => {
     const onPopState = () => {
       const legalScreen = legalPathToScreen(window.location.pathname)
       if (legalScreen) {
         setScreen(legalScreen)
         return
       }
-      if (window.location.pathname === '/' || window.location.pathname === '') {
+      if (isPlayPath(window.location.pathname) || isNativeApp()) {
         setScreen('home')
+        return
+      }
+      if (stripBase(window.location.pathname) === '/') {
+        setScreen('landing')
       }
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const openLegal = (page: 'privacy' | 'terms' | 'about' | 'contact') => {
-    setLegalFromSettings(true)
-    window.history.pushState(null, '', screenToLegalPath(page))
+  const openLegal = (
+    page: 'privacy' | 'terms' | 'about' | 'contact',
+    origin: LegalOrigin = 'game',
+  ) => {
+    setLegalOrigin(origin)
+    pushAppPath(screenToLegalPath(page))
     setScreen(page)
+  }
+
+  const openPlay = () => {
+    pushAppPath(gameHomePath())
+    setScreen('home')
+  }
+
+  const openAdventureFromSite = () => {
+    pushAppPath(gameHomePath())
+    setBattleResult(null)
+    setBattleNodeId(null)
+    if (adventure.progress.highestClearedIndex >= 0 || adventure.progress.totalXp > 0) {
+      setScreen('adventure-map')
+      return
+    }
+    setScreen('adventure-intro')
   }
 
   useEffect(() => {
@@ -246,7 +311,7 @@ function App() {
     setBattleNodeId(null)
     setBattleResult(null)
     adventure.setActiveNode(null)
-    window.history.pushState(null, '', '/')
+    pushAppPath(gameHomePath())
     setScreen('home')
   }
 
@@ -335,7 +400,7 @@ function App() {
         onResetProgress={resetProgress}
         onExportProgress={exportProgress}
         onImportProgress={importProgress}
-        onOpenLegal={openLegal}
+        onOpenLegal={(page) => openLegal(page, 'settings')}
         onBack={goHome}
       />
     )
@@ -346,10 +411,29 @@ function App() {
       <LegalPage
         type={screen}
         onBack={() => {
-          window.history.pushState(null, '', '/')
-          setScreen(legalFromSettings ? 'settings' : 'home')
-          setLegalFromSettings(false)
+          if (legalOrigin === 'settings') {
+            pushAppPath(gameHomePath())
+            setScreen('settings')
+            return
+          }
+          if (legalOrigin === 'landing' && !isNativeApp()) {
+            pushAppPath('/')
+            setScreen('landing')
+            return
+          }
+          pushAppPath(gameHomePath())
+          setScreen('home')
         }}
+      />
+    )
+  }
+
+  if (screen === 'landing') {
+    return (
+      <LandingPage
+        onPlay={openPlay}
+        onOpenAdventure={openAdventureFromSite}
+        onOpenLegal={(page) => openLegal(page, 'landing')}
       />
     )
   }
@@ -451,6 +535,14 @@ function App() {
       onStart={handleStart}
       onOpenAdventure={openAdventure}
       onOpenSettings={() => setScreen('settings')}
+      onOpenWebsite={
+        isNativeApp()
+          ? undefined
+          : () => {
+              pushAppPath('/')
+              setScreen('landing')
+            }
+      }
     />
   )
 }

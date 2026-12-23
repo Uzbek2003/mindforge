@@ -49,6 +49,15 @@ body {
   min-height: 100vh;
 }
 
+html.site-landing,
+html.site-landing body {
+  background:
+    radial-gradient(ellipse 70% 50% at 80% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 10% 20%, rgba(168, 85, 247, 0.16), transparent 50%),
+    linear-gradient(180deg, #070b14 0%, #0f1117 42%, #121826 100%);
+  color: #e8eefc;
+}
+
 html[data-text-size='large'] {
   font-size: 18px;
 }

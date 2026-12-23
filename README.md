@@ -41,12 +41,16 @@ Package ID: `com.shakhzodrafikov.mindforge`
 
 ## Deploy web version
 
-Deploy the `dist/` folder to Vercel, Netlify, or GitHub Pages. Public legal URLs:
+Deploy the `dist/` folder to Vercel, Netlify, or GitHub Pages. Public website and legal URLs:
 
+- `/` — MindForge marketing website
+- `/play` — playable game
 - `/privacy`
 - `/terms`
 - `/about`
 - `/support`
+
+The Android app still opens directly into the game.
 
 ```bash
 npm run deploy:vercel
