@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rafikov Trucking">
+  <rect width="64" height="64" rx="12" fill="#16130f"/>
+  <path d="M8 38h28V22H8z" fill="#e3a008"/>
+  <path d="M36 26h12l8 10v6H36z" fill="#f4efe6"/>
+  <circle cx="18" cy="46" r="5" fill="#f4efe6"/>
+  <circle cx="46" cy="46" r="5" fill="#f4efe6"/>
+  <circle cx="18" cy="46" r="2" fill="#16130f"/>
+  <circle cx="46" cy="46" r="2" fill="#16130f"/>
+</svg>
