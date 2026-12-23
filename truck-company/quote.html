@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request a quote — Rafikov Trucking</title>
+    <meta name="description" content="Request a freight quote from Rafikov Trucking." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body data-page="quote">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="notice"><div class="wrap" id="sample-notice"></div></div>
+    <header class="site-header" id="site-header"></header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">Quote</p>
+          <h1>Tell dispatch about the load.</h1>
+          <p>The form checks the request, then opens an email to dispatch. Nothing is stored on this site.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap grid-2">
+          <form id="quote-form" class="card" novalidate>
+            <div id="form-error" class="form-error" hidden tabindex="-1" role="alert"></div>
+            <div id="form-success" class="form-success" hidden tabindex="-1" role="status"></div>
+            <label>Name <input name="name" autocomplete="name" required /></label>
+            <label>Company <input name="company" autocomplete="organization" /></label>
+            <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+            <label>Phone <input name="phone" type="tel" autocomplete="tel" /></label>
+            <label>Pickup city <input name="pickup" required /></label>
+            <label>Delivery city <input name="delivery" required /></label>
+            <label>
+              Freight type
+              <select name="freight" required>
+                <option value="">Select one</option>
+                <option>Full truckload</option>
+                <option>Partial load</option>
+                <option>Dedicated lane</option>
+                <option>Expedited</option>
+                <option>Dry van</option>
+                <option>Reefer</option>
+                <option>Flatbed</option>
+              </select>
+            </label>
+            <label>Weight <input name="weight" placeholder="Optional" /></label>
+            <label>Ready date <input name="ready" type="date" /></label>
+            <label>Notes <textarea name="notes" placeholder="Dock hours, temperature, or loading notes"></textarea></label>
+            <button class="btn btn-dark" type="submit">Prepare quote email</button>
+          </form>
+
+          <aside class="card">
+            <h3>Before you send</h3>
+            <p class="muted">Include anything that changes the truck: appointment windows, liftgate, tarps, or a temperature range.</p>
+            <p class="muted">Dispatch contact: <a data-email-link href="#"></a></p>
+            <p class="muted" data-company="phoneLabel">Phone number to be added</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <script src="./js/company.js"></script>
+    <script src="./js/site.js"></script>
+    <script src="./js/quote.js"></script>
+  </body>
+</html>
